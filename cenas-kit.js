@@ -40,3 +40,21 @@ const barras = (s, l, k, o) => l.forEach(([v, c, n, tp], i) => { const x = o.x +
 const real = v => 'R$ ' + v.toLocaleString('pt-BR', {maximumFractionDigits: 2});
 window.KIT = {montanha, morro, cacto, araucaria, predio, igreja, fila, seq, barras, real, num: v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1})};
 }
+// Interiores: usados em legislação, hotelaria, gestão, operações, agências, tecnologias e eventos.
+{
+const {bloco, faceE, faceD, el, P, ATOR, noChao} = ISO;
+KIT.sala = (s, x, y, w, d, c = '#f3dcc0', chao = '#e8d3b0', h = 62) => { s.ilha(x, y, w, d, chao); s.fixo('sala' + x + '_' + y, x + y - 20, g => { bloco(g, x, y, 0, w, 5, h, c); bloco(g, x, y, 0, 5, d, h, c); }); };
+KIT.nome = (s, x, y, w, d, n, cor = '#12343d', t = 13) => noChao(s.chao, x + w / 2, y + d - 12, n, t, cor);
+KIT.balcao = (g, x, y, w = 70) => { bloco(g, x, y, 0, w, 16, 24, '#8a5a2b', '#b98350'); bloco(g, x - 2, y - 2, 24, w + 4, 20, 3, '#6b4526', '#d2a06c'); };
+KIT.mesa = (g, x, y, w = 44, d = 30, c = '#b98350') => { for (const [a, b] of [[2, 2], [w - 6, 2], [2, d - 6], [w - 6, d - 6]]) bloco(g, x + a, y + b, 0, 4, 4, 16, '#6b4526'); bloco(g, x, y, 16, w, d, 4, '#8a5a2b', c); };
+KIT.leito = (g, x, y, c = '#0b7fb8') => { bloco(g, x, y, 0, 34, 58, 9, '#8a5a2b'); bloco(g, x + 1, y + 3, 9, 32, 54, 7, '#ffffff'); bloco(g, x + 1, y + 20, 10, 33, 38, 7.5, c); bloco(g, x + 6, y + 5, 16, 22, 11, 4, '#eef4f6'); bloco(g, x - 1, y - 3, 0, 36, 4, 28, '#6b4526'); };
+KIT.quadro = (g, x, y, w = 60, z = 26, h = 28, linhas = 3) => { faceE(g, x, y + 5.3, z, w, h, '#ffffff'); faceE(g, x + 4, y + 5.6, z + h - 7, w * .7, 3.5, '#12343d'); for (let i = 1; i < linhas; i++) faceE(g, x + 4, y + 5.6, z + h - 7 - i * 7, w * (.85 - i * .15), 2.6, '#8fa6ae'); };
+KIT.armario = (g, x, y, w = 30, h = 50, c = '#d9c5a0') => { bloco(g, x, y, 0, w, 18, h, c); faceE(g, x + w / 2 - .8, y + 18.2, 4, 1.6, h - 8, '#8a6a40'); };
+KIT.fogao = (g, x, y) => { bloco(g, x, y, 0, 34, 24, 24, '#c9d6dc', '#5b6b73'); faceE(g, x + 5, y + 24.2, 5, 24, 12, '#28414b'); [[9, 7], [25, 7], [9, 17], [25, 17]].forEach(([a, b]) => { const p = P(x + a, y + b, 24.4); el('ellipse', {cx: p[0], cy: p[1], rx: 5.5, ry: 2.8, fill: '#1c2b32'}, g); }); };
+Object.assign(ATOR, {
+  vaso(g, o) { el('ellipse', {cx: 0, cy: 1, rx: 11, ry: 4, fill: '#12343d', opacity: .16}, g); el('path', {d: 'M-5-24h10l-1 5c9 4 9 15 1 20h-10c-8-5-8-16 1-20z', fill: o.c || '#c2754a'}, g); el('path', {d: 'M-9-12c5 3 13 3 18 0M-8-8c5 3 11 3 16 0', fill: 'none', stroke: '#7a4426', 'stroke-width': 1.6}, g); el('ellipse', {cx: 0, cy: -24, rx: 5.500, ry: 2, fill: '#7a4426'}, g); return null; },
+  carrinho(g) { el('ellipse', {cx: 0, cy: 3, rx: 22, ry: 8, fill: '#12343d', opacity: .16}, g); bloco(g, -12, -8, 4, 26, 18, 22, '#e4ecf0', '#ffffff'); bloco(g, -10, -6, 26, 10, 14, 6, '#ffffff'); bloco(g, 2, -6, 26, 9, 14, 9, '#8fd0e6'); bloco(g, 14, -7, 8, 8, 16, 16, '#0b7fb8'); return null; },
+  prato(g, o) { el('ellipse', {cx: 0, cy: 0, rx: 13, ry: 6.500, fill: '#fff', stroke: '#c3d2d8', 'stroke-width': 1}, g); el('ellipse', {cx: 0, cy: -2, rx: 8, ry: 4, fill: o.c || '#e2904a'}, g); el('ellipse', {cx: -3, cy: -4, rx: 3.500, ry: 2, fill: '#5fae57'}, g); return null; },
+  toalha(g, o) { bloco(g, -8, -6, 0, 16, 12, 4, o.c || '#ffffff'); bloco(g, -8, -6, 4, 16, 12, 4, '#d8eef6'); return null; }
+});
+}
