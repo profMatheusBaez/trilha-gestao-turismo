@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- progresso ---------- */
-let E = {xp: 0, fases: {}, itens: {}, notas: [], grifos: {}, som: true, tema: '', sug: true, prof: false};
+let E = {xp: 0, fases: {}, itens: {}, notas: [], grifos: {}, som: true, tema: '', sug: true};
 try { E = Object.assign(E, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) {}
 const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) {} $('#xp').textContent = E.xp + ' XP'; };
 
@@ -37,7 +37,7 @@ const ICONE = {
   mistura: '<path d="M6 14h8l18 20h10M6 34h8l18-20h10M37 9l5 5-5 5M37 29l5 5-5 5"/>',
   lapis: '<path d="M8 40l3-11L33 7l8 8-22 22zM28 12l8 8"/>',
   trofeu: '<path d="M14 7h20v12c0 14-20 14-20 0zM14 11H6c0 9 4 11 9 12M34 11h8c0 9-4 11-9 12M24 30v8M15 41h18"/>',
-  certo: '<path d="M10 25l10 10 19-22"/>', cadeado: '<rect x="10" y="21" width="28" height="20" rx="4"/><path d="M16 21v-6c0-11 16-11 16 0v6"/>',
+  certo: '<path d="M10 25l10 10 19-22"/>',
   som: '<path d="M7 18v12h8l10 9V9l-10 9zM32 17c4 4 4 10 0 14M37 11c8 8 8 18 0 26"/>', mudo: '<path d="M7 18v12h8l10 9V9l-10 9zM32 18l11 12M43 18L32 30"/>',
   lua: '<path d="M39 29A17 17 0 0119 9a17 17 0 1020 20z"/>', risco: '<path d="M10 24h28"/>', volta: '<path d="M14 10L6 18l8 8M6 18h22c16 0 16 20 0 20h-8"/>'
 };
@@ -111,7 +111,9 @@ Object.entries(MODULOS).forEach(([m, d]) => {
   d.vf.forEach((v, i) => p('vf', i, v[0], v[1] ? ['Certo', 'Errado'] : ['Errado', 'Certo'], v[2]));
   d.mc.forEach((v, i) => p('mc', i, ...v)); d.duras.forEach((v, i) => p('du', i, ...v));
 });
-const feitas = m => E.fases[m] || 0;
+// Fases concluídas de um módulo, em qualquer ordem. O progresso antigo guardava só um número: as n primeiras.
+const feitas = m => { const v = E.fases[m] || []; return Array.isArray(v) ? v : FASES.map((_, i) => i).slice(0, v); };
+const proxima = m => FASES.findIndex((_, i) => !feitas(m).includes(i));
 
 /* ---------- telas ---------- */
 // m = módulo da tela: a tela inteira assume a cor dele. Sem módulo, volta a cor da trilha.
@@ -122,23 +124,23 @@ const marcaNav = n => document.querySelectorAll('#topo nav button').forEach(b =>
 const trilha = () => {
   poeEndereco('#trilha');
   marcaNav('trilha'); jogo = null; cor = 0;
-  const total = Object.keys(MODULOS).length * 5, ok = Object.keys(MODULOS).reduce((s, m) => s + feitas(m), 0);
-  const prox = MAPA.find(m => MODULOS[m.id] && feitas(m.id) < 5);
+  const total = Object.keys(MODULOS).length * 5, ok = Object.keys(MODULOS).reduce((s, m) => s + feitas(m).length, 0);
+  const prox = MAPA.find(m => MODULOS[m.id] && feitas(m.id).length < 5);
   mostra(`<section class="capa"><div class="vista" data-cena="capa:0"></div><div class="txt"><h1>Gestão de Turismo</h1><p>Você acaba de assumir a secretaria de turismo de Porto das Garças. Aprenda cada matéria resolvendo os problemas da cidade.</p>
-  ${prox ? `<button type="button" class="b" data-fase="${prox.id}:${feitas(prox.id)}">${ok ? 'Continuar' : 'Começar'}: ${FASES[feitas(prox.id)]}</button>` : '<button type="button" class="b" data-rel>Relembrar conceitos</button>'}
+  ${prox ? `<button type="button" class="b" data-fase="${prox.id}:${proxima(prox.id)}">${ok ? 'Continuar' : 'Começar'}: ${FASES[proxima(prox.id)]}</button>` : '<button type="button" class="b" data-rel>Relembrar conceitos</button>'}
   <div class="prog">${ok} de ${total} fases prontas concluídas<div class="trilho"><i style="width:${ok / total * 100}%"></i></div></div></div></section>
   <div class="miolo">${ETAPAS.map((et, k) => {
     const ms = MAPA.map((m, i) => ({...m, i})).filter(m => m.e === k);
     return `<section class="etapa e${k}"><h2>${et.n}</h2><p>${et.d}</p>${ms.filter(m => MODULOS[m.id]).map(aberto).join('')}<div class="grade">${ms.filter(m => !MODULOS[m.id]).map(m => `<button type="button" class="mod br" style="--c:${CORES[m.i]}" data-ficha="${m.id}"><span class="fig" data-mini="${m.id}"></span><span class="cx"><b>${esc(m.nome)}</b><small>Em breve. Ver conteúdo</small></span></button>`).join('')}</div></section>`;
   }).join('')}
-  <div class="linhaacao"><button type="button" class="b b2" id="prof">${E.prof ? 'Voltar a abrir fase por fase' : 'Sou professor: liberar todas as fases'}</button><span>A cidade de Porto das Garças e seus moradores são fictícios.</span></div></div>`);
+  <div class="linhaacao"><span>A cidade de Porto das Garças e seus moradores são fictícios.</span></div></div>`);
 };
 const aberto = m => {
-  const n = feitas(m.id), icones = ['olho', 'copia', 'mistura', 'lapis', 'trofeu'];
+  const ok = feitas(m.id), vez = proxima(m.id), icones = ['olho', 'copia', 'mistura', 'lapis', 'trofeu'];
   const erros = Object.values(itens).some(i => i.m === m.id && E.itens[i.id]);
   return `<div class="aberto tema" style="--c:${CORES[m.i]}"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="${m.id}:0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
-    const st = i < n ? 'feita' : i === n ? 'vez' : '', livre = i <= n || E.prof;
-    return `<button type="button" class="fase ${st}" ${livre ? `data-fase="${m.id}:${i}"` : 'disabled'}><span class="bola">${ic(i < n ? 'certo' : livre ? icones[i] : 'cadeado', 34)}</span><span>${f}<br><small>${livre ? FDESC[i] : 'Termine a anterior'}</small></span></button>`;
+    const feita = ok.includes(i), st = feita ? 'feita' : i === vez ? 'vez' : '';
+    return `<button type="button" class="fase ${st}" data-fase="${m.id}:${i}"><span class="bola">${ic(feita ? 'certo' : icones[i], 34)}</span><span>${f}<br><small>${FDESC[i]}</small></span></button>`;
   }).join('')}</div><div class="extras"><button type="button" class="b b2" data-rel ${erros ? '' : 'disabled'}>Relembrar conceitos</button><button type="button" class="b b2" data-sim="${m.id}">Simulado do módulo</button>${E.notas.length ? `<span style="align-self:center">Última nota: ${E.notas.at(-1)[0]} de 10</span>` : ''}</div></div></div>`;
 };
 
@@ -192,7 +194,7 @@ const mapa = foco => {
 let jogo = null;
 const pares = l => ({par: l});
 const relembre = m => { // uma ou duas questões de outros módulos já concluídos
-  const l = Object.values(itens).filter(i => i.m !== m && feitas(i.m) >= 5);
+  const l = Object.values(itens).filter(i => i.m !== m && feitas(i.m).length >= 5);
   return mistura(l).slice(0, 2).map(i => ({q: i.id, selo: 'Relembre: ' + nomeMod(i.m)}));
 };
 const monta = (m, f) => {
@@ -254,7 +256,7 @@ const telaPares = (l, topo) => {
 };
 const fim = () => {
   const j = jogo, min = Math.max(1, Math.round((Date.now() - j.t0) / 60000));
-  if (j.fase) { const [m, f] = j.fase; if (f === feitas(m)) E.fases[m] = f + 1; }
+  if (j.fase) { const [m, f] = j.fase; if (!feitas(m).includes(f)) E.fases[m] = [...feitas(m), f]; }
   if (j.sim) { E.notas.push([j.certas, Date.now()]); E.xp += j.certas * 10; }
   salva(); toca(523, 659, 784);
   const rev = j.erros.map(id => itens[id]);
@@ -283,7 +285,6 @@ document.addEventListener('click', e => {
   if (t('[data-rel]')) return relembrar();
   if (b = t('[data-ir]')) return b.dataset.ir === 'mapa' ? mapa() : b.dataset.ir === 'animacoes' ? animacao('fundamentos', 0) : trilha();
   if (t('[data-sair]') || t('#marca')) return trilha();
-  if (t('#prof')) { E.prof = !E.prof; salva(); const y = scrollY; trilha(); scrollTo(0, y); return; }
   if (t('#som')) { E.som = !E.som; salva(); botoes(); toca(660); return; }
   if (t('#tema')) { E.tema = escuro() ? 'light' : 'dark'; salva(); botoes(); }
 });

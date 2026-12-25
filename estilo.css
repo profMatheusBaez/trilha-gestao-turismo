@@ -42,7 +42,7 @@ main{outline:0}.miolo{max-width:1200px;margin:auto;padding:24px 16px 64px}
 .aberto .lado .b2{align-self:flex-start;background:#fff;color:var(--c);box-shadow:none}
 .fases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:28px 20px;align-items:start}
 .fase{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;padding:4px;text-align:center;line-height:1.2;position:relative}
-.fase .bola{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--linha);color:var(--sub);box-shadow:0 6px 0 color-mix(in srgb,var(--linha) 82%,#24454f);position:relative;z-index:1}
+.fase .bola{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c,var(--teal)) 16%,var(--card));color:var(--teal);box-shadow:0 6px 0 var(--linha);position:relative;z-index:1}
 .fase+.fase::before{content:"";position:absolute;top:40px;right:50%;width:100%;height:8px;background:var(--linha)}
 .fase.feita .bola{background:#ff9d2e;color:#432300;box-shadow:0 6px 0 #c06c0a}.fase.vez .bola{background:var(--botao);color:#fff;box-shadow:0 6px 0 var(--sombra);animation:pulsa 1.8s infinite}
 .fase small{font-size:14px;color:var(--sub);font-weight:600}
