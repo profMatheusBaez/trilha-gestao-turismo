@@ -2,7 +2,9 @@
 const CHAVE = 'trilha-turismo-v1';
 const FASES = ['Conheça', 'Faça igual', 'Varie', 'Sem ajuda', 'Desafio'];
 const FDESC = ['4 conceitos', '4 conceitos', 'Outros casos', 'Só questões', 'Nível de prova'];
-const CORES = ['#00808d', '#2f7d4f', '#d9660f', '#a8443a', '#3b5fb0', '#0b7fb8', '#6a55b5', '#8a5a2b', '#b0427a', '#2d7d86', '#4a6d1f', '#c2542b', '#3f56a8', '#9a3f8f', '#b5473f', '#1f7a5a'];
+// Uma cor por módulo, na ordem do mapa. Todas têm contraste de 4,5 ou mais com o branco.
+const CORES = ['#00808d', '#2e7d32', '#a65b00', '#8a4b2f', '#1f4e9c', '#0277bd', '#6a3fb5', '#7a2e3a', '#c2185b', '#455a64', '#5b7300', '#c2410c', '#5046d6', '#a21caf', '#b91c3c', '#047857'];
+const corMod = m => CORES[MAPA.findIndex(x => x.id === m)];
 const $ = s => document.querySelector(s), tela = $('#tela');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -112,7 +114,9 @@ Object.entries(MODULOS).forEach(([m, d]) => {
 const feitas = m => E.fases[m] || 0;
 
 /* ---------- telas ---------- */
-const mostra = html => { VOZ.para(); lendoEm = null; pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); ligaCenas(); VOZ.pinta(); };
+// m = módulo da tela: a tela inteira assume a cor dele. Sem módulo, volta a cor da trilha.
+const veste = m => { const r = document.documentElement; r.classList.toggle('tema', !!m); m ? r.style.setProperty('--c', corMod(m)) : r.style.removeProperty('--c'); };
+const mostra = (html, m) => { veste(m); VOZ.para(); lendoEm = null; pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); ligaCenas(); VOZ.pinta(); };
 const marcaNav = n => document.querySelectorAll('#topo nav button').forEach(b => b.dataset.ir === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 
 const trilha = () => {
@@ -132,7 +136,7 @@ const trilha = () => {
 const aberto = m => {
   const n = feitas(m.id), icones = ['olho', 'copia', 'mistura', 'lapis', 'trofeu'];
   const erros = Object.values(itens).some(i => i.m === m.id && E.itens[i.id]);
-  return `<div class="aberto"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="${m.id}:0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
+  return `<div class="aberto tema" style="--c:${CORES[m.i]}"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="${m.id}:0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
     const st = i < n ? 'feita' : i === n ? 'vez' : '', livre = i <= n || E.prof;
     return `<button type="button" class="fase ${st}" ${livre ? `data-fase="${m.id}:${i}"` : 'disabled'}><span class="bola">${ic(i < n ? 'certo' : livre ? icones[i] : 'cadeado', 34)}</span><span>${f}<br><small>${livre ? FDESC[i] : 'Termine a anterior'}</small></span></button>`;
   }).join('')}</div><div class="extras"><button type="button" class="b b2" data-rel ${erros ? '' : 'disabled'}>Relembrar conceitos</button><button type="button" class="b b2" data-sim="${m.id}">Simulado do módulo</button>${E.notas.length ? `<span style="align-self:center">Última nota: ${E.notas.at(-1)[0]} de 10</span>` : ''}</div></div></div>`;
@@ -161,14 +165,14 @@ const leAdiante = modo => {
 };
 const teoria = m => {
   jogo = null; marcaNav(''); const d = MAPA.find(x => x.id === m), cs = MODULOS[m].conceitos;
-  mostra(`<div class="jogo"><div class="cab"><h1>${esc(d.nome)}</h1></div><div class="sumario">${cs.map((c, i) => `<button type="button" data-rola="t${i}">${esc(c.t)}</button>`).join('')}</div>${barraMT()}${VOZ.barra(true)}${cs.map((c, i) => `<section class="teo" id="t${i}">${corpo(m, i, 'h2')}</section>`).join('')}<button type="button" class="b" data-ir="trilha">Voltar para a trilha</button></div>`);
+  mostra(`<div class="jogo"><div class="cab"><h1>${esc(d.nome)}</h1></div><div class="sumario">${cs.map((c, i) => `<button type="button" data-rola="t${i}">${esc(c.t)}</button>`).join('')}</div>${barraMT()}${VOZ.barra(true)}${cs.map((c, i) => `<section class="teo" id="t${i}">${corpo(m, i, 'h2')}</section>`).join('')}<button type="button" class="b" data-ir="trilha">Voltar para a trilha</button></div>`, m);
   lendoEm = {tela: 'teoria', m};
 };
 // Uma animação por tela, com endereço próprio: #animacao-geografia-3. Sem nome de módulo, vale o módulo 1.
 const poeEndereco = h => { try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {} };
 const animacao = (m, i) => {
   jogo = null; marcaNav('animacoes'); const cs = MODULOS[m].conceitos;
-  mostra(`<div class="jogo"><label class="escmod">Módulo <select id="qualmod">${MAPA.map((x, k) => MODULOS[x.id] ? `<option value="${x.id}" ${x.id === m ? 'selected' : ''}>${k + 1}. ${esc(x.nome)}</option>` : '').join('')}</select></label><div class="sumario anims">${cs.map((c, j) => `<button type="button" data-anim="${m}:${j}" ${j === i ? 'aria-current="page"' : ''}>${j + 1}. ${esc(c.t)}</button>`).join('')}</div>${VOZ.barra(true)}${corpo(m, i)}<div class="acoes" style="margin-top:28px">${i < cs.length - 1 ? `<button type="button" class="b" data-anim="${m}:${i + 1}">Próxima animação</button>` : ''}<button type="button" class="b b2" data-ir="trilha">Voltar para a trilha</button></div></div>`);
+  mostra(`<div class="jogo"><label class="escmod">Módulo <select id="qualmod">${MAPA.map((x, k) => MODULOS[x.id] ? `<option value="${x.id}" ${x.id === m ? 'selected' : ''}>${k + 1}. ${esc(x.nome)}</option>` : '').join('')}</select></label><div class="sumario anims">${cs.map((c, j) => `<button type="button" data-anim="${m}:${j}" ${j === i ? 'aria-current="page"' : ''}>${j + 1}. ${esc(c.t)}</button>`).join('')}</div>${VOZ.barra(true)}${corpo(m, i)}<div class="acoes" style="margin-top:28px">${i < cs.length - 1 ? `<button type="button" class="b" data-anim="${m}:${i + 1}">Próxima animação</button>` : ''}<button type="button" class="b b2" data-ir="trilha">Voltar para a trilha</button></div></div>`, m);
   lendoEm = {tela: 'animacao', m, i};
   poeEndereco(`#animacao-${m}-${i + 1}`);
   const f = document.querySelector('.anims'), at = f.querySelector('[aria-current]'); f.scrollLeft = at.offsetLeft - f.offsetLeft - 16;
@@ -207,12 +211,12 @@ const passo = () => {
   const p = jogo.passos[jogo.i];
   if (!p) return fim();
   const topo = `<div class="barra"><button type="button" data-sair aria-label="Sair da fase">×</button><div class="trilho"><i style="width:${jogo.i / jogo.passos.length * 100}%"></i></div></div>`;
-  if (p.aula) { mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">Conceito ${p.aula[1] + 1} de 8</span>${corpo(...p.aula)}</div>`); pe('<span class="dica">Leia no seu ritmo. As questões vêm logo depois.</span>', 'Continuar', avanca); return; }
+  if (p.aula) { mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">Conceito ${p.aula[1] + 1} de 8</span>${corpo(...p.aula)}</div>`, p.aula[0]); pe('<span class="dica">Leia no seu ritmo. As questões vêm logo depois.</span>', 'Continuar', avanca); return; }
   if (p.par) return telaPares(p.par, topo);
   const it = itens[p.q]; jogo.ord = mistura(it.ops.map((_, i) => i)); if (it.tipo === 'vf') jogo.ord = it.ops[0] === 'Certo' ? [0, 1] : [1, 0];
   jogo.sel = null; jogo.feito = false;
   const longa = limpo(it.q).length > 230;
-  mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">${jogo.sim ? `Questão ${jogo.i + 1} de ${jogo.passos.length}` : p.selo || {ap: 'Aplique', vf: 'Certo ou errado?', mc: 'Escolha a resposta', du: 'Nível de prova'}[it.tipo]}</span><p class="q ${longa ? 'longa' : ''}">${rico('q.' + it.id, it.q)}</p><div class="ops">${jogo.ord.map(o => `<div class="op" data-o="${o}"><button type="button" data-op="${o}" aria-pressed="false">${rico(`q.${it.id}.${o}`, it.ops[o])}</button>${it.tipo === 'vf' ? '<span></span>' : `<button type="button" class="corta" data-corta="${o}" aria-label="Eliminar alternativa">${ic('risco', 20)}</button>`}</div>`).join('')}</div></div>`);
+  mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">${jogo.sim ? `Questão ${jogo.i + 1} de ${jogo.passos.length}` : p.selo || {ap: 'Aplique', vf: 'Certo ou errado?', mc: 'Escolha a resposta', du: 'Nível de prova'}[it.tipo]}</span><p class="q ${longa ? 'longa' : ''}">${rico('q.' + it.id, it.q)}</p><div class="ops">${jogo.ord.map(o => `<div class="op" data-o="${o}"><button type="button" data-op="${o}" aria-pressed="false">${rico(`q.${it.id}.${o}`, it.ops[o])}</button>${it.tipo === 'vf' ? '<span></span>' : `<button type="button" class="corta" data-corta="${o}" aria-label="Eliminar alternativa">${ic('risco', 20)}</button>`}</div>`).join('')}</div></div>`, it.m);
   pe(it.tipo === 'vf' ? '' : '<span class="dica">O traço ao lado elimina uma alternativa.</span>', jogo.sim ? 'Próxima' : 'Verificar', verifica, true);
 };
 const pe = (html, rot, fn, off) => {
@@ -236,7 +240,7 @@ const verifica = () => {
 };
 const telaPares = (l, topo) => {
   const dir = mistura(l); let a = null, certos = 0;
-  mostra(`<div class="jogo">${topo}<span class="selo">Ligue os pares</span><p class="q">Toque em um conceito e depois no caso que combina com ele.</p><div class="pares"><div>${mistura(l).map(x => `<button type="button" class="par" data-a="${x[1]}">${esc(MODULOS[x[0]].conceitos[x[1]].t)}</button>`).join('')}</div><div>${dir.map(x => `<button type="button" class="par" data-b="${x[1]}">${esc(MODULOS[x[0]].conceitos[x[1]].par)}</button>`).join('')}</div></div></div>`);
+  mostra(`<div class="jogo">${topo}<span class="selo">Ligue os pares</span><p class="q">Toque em um conceito e depois no caso que combina com ele.</p><div class="pares"><div>${mistura(l).map(x => `<button type="button" class="par" data-a="${x[1]}">${esc(MODULOS[x[0]].conceitos[x[1]].t)}</button>`).join('')}</div><div>${dir.map(x => `<button type="button" class="par" data-b="${x[1]}">${esc(MODULOS[x[0]].conceitos[x[1]].par)}</button>`).join('')}</div></div></div>`, l[0][0]);
   pe('', 'Continuar', avanca, true);
   tela.querySelector('.pares').onclick = e => {
     const b = e.target.closest('.par'); if (!b || b.classList.contains('ok')) return;
@@ -256,14 +260,14 @@ const fim = () => {
   const rev = j.erros.map(id => itens[id]);
   const prox = j.fase && j.fase[1] < 4 ? `<button type="button" class="b" data-fase="${j.fase[0]}:${j.fase[1] + 1}">Próxima fase: ${FASES[j.fase[1] + 1]}</button>` : '';
   mostra(`<div class="jogo"><div class="fim">${garca(130)}<h1>${j.sim ? 'Simulado concluído' : j.fase ? `Fase "${FASES[j.fase[1]]}" concluída` : 'Revisão concluída'}</h1><div class="nota">${j.certas} de ${j.total}</div><p>${j.sim ? `Tempo usado: ${min} min. ` : ''}${rev.length ? 'O que você errou volta em "Relembrar conceitos".' : 'Nenhum erro nesta rodada.'}</p><div class="acoes">${prox}<button type="button" class="b ${prox ? 'b2' : ''}" data-ir="trilha">Voltar para a trilha</button></div></div>
-  ${rev.length ? `<section class="etapa"><h2>Para rever agora</h2>${rev.map(i => `<div class="ficha" style="padding:16px 20px"><p style="white-space:pre-line;font-weight:700">${esc(limpo(i.q))}</p><p style="margin-top:8px"><b>Resposta: ${esc(limpo(i.ops[0]))}.</b> ${esc(i.ex)}</p></div>`).join('')}</section>` : ''}</div>`);
+  ${rev.length ? `<section class="etapa"><h2>Para rever agora</h2>${rev.map(i => `<div class="ficha" style="padding:16px 20px"><p style="white-space:pre-line;font-weight:700">${esc(limpo(i.q))}</p><p style="margin-top:8px"><b>Resposta: ${esc(limpo(i.ops[0]))}.</b> ${esc(i.ex)}</p></div>`).join('')}</section>` : ''}</div>`, j.fase?.[0] || j.modulo);
   jogo = null;
 };
 const relembrar = () => {
   const l = Object.values(itens).filter(i => E.itens[i.id]).sort((a, b) => (E.itens[b.id].e - E.itens[a.id].e) || (E.itens[a.id].t - E.itens[b.id].t)).slice(0, 10);
   if (l.length) inicia(l.map(i => ({q: i.id, selo: 'Relembre: ' + nomeMod(i.m)})));
 };
-const simulado = m => inicia(mistura([...mistura([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 6).map(i => ({q: `${m}:du${i}`})), ...mistura([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 4).map(i => ({q: `${m}:mc${i}`}))]), {sim: true});
+const simulado = m => inicia(mistura([...mistura([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 6).map(i => ({q: `${m}:du${i}`})), ...mistura([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 4).map(i => ({q: `${m}:mc${i}`}))]), {sim: true, modulo: m});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
