@@ -116,6 +116,7 @@ const mostra = html => { pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')
 const marcaNav = n => document.querySelectorAll('#topo nav button').forEach(b => b.dataset.ir === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 
 const trilha = () => {
+  poeEndereco('#trilha');
   marcaNav('trilha'); jogo = null; cor = 0;
   const total = Object.keys(MODULOS).length * 5, ok = Object.keys(MODULOS).reduce((s, m) => s + feitas(m), 0);
   const prox = MAPA.find(m => MODULOS[m.id] && feitas(m.id) < 5);
@@ -131,7 +132,7 @@ const trilha = () => {
 const aberto = m => {
   const n = feitas(m.id), icones = ['olho', 'copia', 'mistura', 'lapis', 'trofeu'];
   const erros = Object.values(itens).some(i => i.m === m.id && E.itens[i.id]);
-  return `<div class="aberto"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
+  return `<div class="aberto"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
     const st = i < n ? 'feita' : i === n ? 'vez' : '', livre = i <= n || E.prof;
     return `<button type="button" class="fase ${st}" ${livre ? `data-fase="${m.id}:${i}"` : 'disabled'}><span class="bola">${ic(i < n ? 'certo' : livre ? icones[i] : 'cadeado', 34)}</span><span>${f}<br><small>${livre ? FDESC[i] : 'Termine a anterior'}</small></span></button>`;
   }).join('')}</div><div class="extras"><button type="button" class="b b2" data-rel ${erros ? '' : 'disabled'}>Relembrar conceitos</button><button type="button" class="b b2" data-sim="${m.id}">Simulado do módulo</button>${E.notas.length ? `<span style="align-self:center">Última nota: ${E.notas.at(-1)[0]} de 10</span>` : ''}</div></div></div>`;
@@ -154,8 +155,16 @@ const teoria = m => {
   jogo = null; marcaNav(''); const d = MAPA.find(x => x.id === m), cs = MODULOS[m].conceitos;
   mostra(`<div class="jogo"><div class="cab"><h1>${esc(d.nome)}</h1></div><div class="sumario">${cs.map((c, i) => `<button type="button" data-rola="t${i}">${esc(c.t)}</button>`).join('')}</div>${barraMT()}${cs.map((c, i) => `<section class="teo" id="t${i}">${corpo(m, i, 'h2')}</section>`).join('')}<button type="button" class="b" data-ir="trilha">Voltar para a trilha</button></div>`);
 };
+// Uma animação por tela, com endereço próprio: #animacao-1 a #animacao-8.
+const poeEndereco = h => { try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {} };
+const animacao = i => {
+  jogo = null; marcaNav('animacoes'); const m = 'fundamentos', cs = MODULOS[m].conceitos;
+  mostra(`<div class="jogo"><div class="sumario anims">${cs.map((c, j) => `<button type="button" data-anim="${j}" ${j === i ? 'aria-current="page"' : ''}>${j + 1}. ${esc(c.t)}</button>`).join('')}</div>${corpo(m, i)}<div class="acoes" style="margin-top:28px">${i < cs.length - 1 ? `<button type="button" class="b" data-anim="${i + 1}">Próxima animação</button>` : ''}<button type="button" class="b b2" data-ir="trilha">Voltar para a trilha</button></div></div>`);
+  poeEndereco('#animacao-' + (i + 1));
+  const f = document.querySelector('.anims'), at = f.querySelector('[aria-current]'); f.scrollLeft = at.offsetLeft - f.offsetLeft - 16;
+};
 const mapa = foco => {
-  jogo = null; marcaNav('mapa');
+  jogo = null; marcaNav('mapa'); poeEndereco('#ementas');
   const dir = MAPA.filter(m => m.casa === 'direta').length;
   mostra(`<div class="miolo"><div class="cab"><h1>As ementas por trás da trilha</h1><p>A página da Estácio lista 24 disciplinas em quatro semestres, sem ementa. Não encontrei as ementas dela em busca pública. Os módulos seguem então os nomes da Estácio, com conteúdo de cursos parecidos de outras instituições. Os textos abaixo são resumos.</p></div>
   <div class="resumo"><div><b>${dir}</b><span>disciplinas com ementa de matéria equivalente</span></div><div><b>${MAPA.length - dir}</b><span>com ementa próxima, que cobre parte do tema</span></div><div><b>8</b><span>sem ementa, usadas como prática ou revisão</span></div></div>
@@ -253,11 +262,12 @@ document.addEventListener('click', e => {
   if (b = t('[data-op]')) { if (!jogo || jogo.feito || b.parentElement.classList.contains('fora')) return; jogo.sel = +b.dataset.op; tela.querySelectorAll('.op').forEach(o => { const s = +o.dataset.o === jogo.sel; o.classList.toggle('sel', s); o.firstElementChild.setAttribute('aria-pressed', s); }); $('#pe .b').disabled = false; return; }
   if (b = t('[data-fase]')) { const [m, f] = b.dataset.fase.split(':'); return inicia(monta(m, +f), {fase: [m, +f]}); }
   if (b = t('[data-teoria]')) return teoria(b.dataset.teoria);
+  if (b = t('[data-anim]')) return animacao(+b.dataset.anim);
   if (b = t('[data-ficha]')) return mapa(b.dataset.ficha);
   if (b = t('[data-sim]')) return simulado(b.dataset.sim);
   if (b = t('[data-rola]')) return $('#' + b.dataset.rola).scrollIntoView({behavior: 'smooth'});
   if (t('[data-rel]')) return relembrar();
-  if (b = t('[data-ir]')) return b.dataset.ir === 'mapa' ? mapa() : trilha();
+  if (b = t('[data-ir]')) return b.dataset.ir === 'mapa' ? mapa() : b.dataset.ir === 'animacoes' ? animacao(0) : trilha();
   if (t('[data-sair]') || t('#marca')) return trilha();
   if (t('#prof')) { E.prof = !E.prof; salva(); const y = scrollY; trilha(); scrollTo(0, y); return; }
   if (t('#som')) { E.som = !E.som; salva(); botoes(); toca(660); return; }
@@ -270,6 +280,8 @@ const botoes = () => {
   $('#tema').innerHTML = ic(escuro() ? 'sol' : 'lua', 24); $('#tema').setAttribute('aria-label', escuro() ? 'Usar tema claro' : 'Usar tema escuro');
 };
 $('#marca').innerHTML = `${garca(40)}<span>Porto das Garças</span>`;
-salva(); botoes(); trilha();
+const abre = () => { const a = location.hash.match(/^#animacao-([1-8])$/); if (a) animacao(a[1] - 1); else if (location.hash === '#ementas') mapa(); else trilha(); };
+addEventListener('hashchange', abre);
+salva(); botoes(); abre();
 window.__trilha = {itens, estado: () => E, jogo: () => jogo};
 }
