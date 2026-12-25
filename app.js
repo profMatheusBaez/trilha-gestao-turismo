@@ -41,18 +41,6 @@ const ICONE = {
 };
 const ic = (n, t = 26) => `<svg width="${t}" height="${t}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n]}</svg>`;
 const garca = (t = 44) => `<svg width="${t}" height="${t}" viewBox="0 0 100 100" aria-hidden="true"><path d="M46 74v21M56 74v21M40 95h10M52 95h10" stroke="#e07b12" stroke-width="4" stroke-linecap="round"/><path d="M58 45C49 30 64 27 57 15" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M58 45C49 30 64 27 57 15" fill="none" stroke="#dcebf0" stroke-width="2"/><g class="asa"><path d="M14 72c4-24 26-36 48-30 11 5 12 22 2 30-14 9-32 7-50 0z" fill="#fff" stroke="#b7d3dc" stroke-width="2"/><path d="M20 70c8-14 20-20 34-20-2 14-15 22-34 20z" fill="#cfe5ec"/></g><circle cx="57" cy="15" r="9" fill="#fff" stroke="#b7d3dc" stroke-width="2"/><path d="M64 12l28 7-28 3z" fill="#ff9d2e"/><path d="M52 7L34 5l15 8" fill="#12343d"/><circle cx="60" cy="13" r="2" fill="#12343d"/></svg>`;
-const vista = `<svg class="vista" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<rect width="1200" height="560" fill="#9fdcf2"/><circle cx="960" cy="190" r="52" fill="#fff3b8"/>
-<g class="nuvem" fill="#fff" opacity=".85"><path d="M640 120c4-32 50-34 60-8 24-12 46 4 44 24H630c-12-4-4-18 10-16zM1010 190c4-24 38-26 46-6 18-8 36 4 34 18h-90c-8-4-2-14 10-12z"/></g>
-<path d="M430 400c90-120 170-150 250-90 60-90 170-120 260-20 70-70 160-60 260 20v120H400z" fill="#5fae88"/>
-<path d="M620 410c80-90 180-110 270-30 90-60 200-60 310 0v60H600z" fill="#3f8f6d"/>
-<g><path d="M1086 380l10-170h36l10 170z" fill="#fff"/><path d="M1093 262h42l3 44h-48zM1088 346h52l2 34h-56z" fill="#d8452e"/><rect x="1090" y="188" width="48" height="24" fill="#12343d"/><rect x="1100" y="192" width="28" height="16" fill="#ffe873"/><path d="M1086 188l28-24 28 24z" fill="#d8452e"/></g>
-<g><g fill="#fff"><rect x="700" y="338" width="62" height="58"/><rect x="842" y="342" width="58" height="54"/><rect x="972" y="336" width="66" height="60"/></g><rect x="764" y="318" width="76" height="78" fill="#ffd36b"/><rect x="902" y="326" width="68" height="70" fill="#f7a48b"/><path d="M692 340l39-26 39 26zM756 320l46-30 46 30zM834 344l37-24 37 24zM894 328l42-28 42 28zM964 338l41-28 41 28z" fill="#b5503a"/><g fill="#1f6f86"><rect x="720" y="356" width="20" height="40"/><rect x="780" y="338" width="14" height="18"/><rect x="810" y="338" width="14" height="18"/><rect x="792" y="366" width="20" height="30"/><rect x="860" y="360" width="20" height="36"/><rect x="926" y="350" width="20" height="46"/><rect x="994" y="358" width="22" height="38"/></g></g>
-<path d="M0 420c300-34 800-40 1200-24v164H0z" fill="#f6dda2"/>
-<path class="onda" d="M-40 446c80-18 160 18 240 0s160 18 240 0 160 18 240 0 160 18 240 0 160 18 240 0 160 18 240 0v140H-40z" fill="#29a9c4"/><path class="onda" style="animation-delay:-3s" d="M-40 488c80-16 160 16 240 0s160 16 240 0 160 16 240 0 160 16 240 0 160 16 240 0 160 16 240 0v100H-40z" fill="#0f8fab"/>
-<g class="barco"><path d="M770 452h150l-24 34H794z" fill="#d8452e"/><path d="M838 452V366" stroke="#5b3a1e" stroke-width="6"/><path d="M844 370l62 72h-62z" fill="#fff"/><path d="M832 384l-42 58h42z" fill="#ffe873"/></g>
-<g transform="translate(548 292) scale(1.5)">${garca(100)}</g></svg>`;
-
 /* ---------- som ---------- */
 let ac;
 const toca = (...ns) => { if (!E.som) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ns.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .1; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(.13, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .24); }); } catch (e) {} };
@@ -124,19 +112,19 @@ Object.entries(MODULOS).forEach(([m, d]) => {
 const feitas = m => E.fases[m] || 0;
 
 /* ---------- telas ---------- */
-const mostra = html => { pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); };
+const mostra = html => { pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); ligaCenas(); };
 const marcaNav = n => document.querySelectorAll('#topo nav button').forEach(b => b.dataset.ir === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 
 const trilha = () => {
   marcaNav('trilha'); jogo = null; cor = 0;
   const total = Object.keys(MODULOS).length * 5, ok = Object.keys(MODULOS).reduce((s, m) => s + feitas(m), 0);
   const prox = MAPA.find(m => MODULOS[m.id] && feitas(m.id) < 5);
-  mostra(`<section class="capa">${vista}<div class="txt"><h1>Gestão de Turismo</h1><p>Você acaba de assumir a secretaria de turismo de Porto das Garças. Aprenda cada matéria resolvendo os problemas da cidade.</p>
+  mostra(`<section class="capa"><div class="vista" data-cena="capa:0"></div><div class="txt"><h1>Gestão de Turismo</h1><p>Você acaba de assumir a secretaria de turismo de Porto das Garças. Aprenda cada matéria resolvendo os problemas da cidade.</p>
   ${prox ? `<button type="button" class="b" data-fase="${prox.id}:${feitas(prox.id)}">${ok ? 'Continuar' : 'Começar'}: ${FASES[feitas(prox.id)]}</button>` : '<button type="button" class="b" data-rel>Relembrar conceitos</button>'}
   <div class="prog">${ok} de ${total} fases prontas concluídas<div class="trilho"><i style="width:${ok / total * 100}%"></i></div></div></div></section>
   <div class="miolo">${ETAPAS.map((et, k) => {
     const ms = MAPA.map((m, i) => ({...m, i})).filter(m => m.e === k);
-    return `<section class="etapa e${k}"><h2>${et.n}</h2><p>${et.d}</p>${ms.filter(m => MODULOS[m.id]).map(aberto).join('')}<div class="grade">${ms.filter(m => !MODULOS[m.id]).map(m => `<button type="button" class="mod br" style="--c:${CORES[m.i]}" data-ficha="${m.id}"><span class="fig">${ic(m.ic, 58)}</span><span class="cx"><b>${esc(m.nome)}</b><small>Em breve. Ver conteúdo</small></span></button>`).join('')}</div></section>`;
+    return `<section class="etapa e${k}"><h2>${et.n}</h2><p>${et.d}</p>${ms.filter(m => MODULOS[m.id]).map(aberto).join('')}<div class="grade">${ms.filter(m => !MODULOS[m.id]).map(m => `<button type="button" class="mod br" style="--c:${CORES[m.i]}" data-ficha="${m.id}"><span class="fig" data-mini="${m.id}"></span><span class="cx"><b>${esc(m.nome)}</b><small>Em breve. Ver conteúdo</small></span></button>`).join('')}</div></section>`;
   }).join('')}
   <div class="linhaacao"><button type="button" class="b b2" id="prof">${E.prof ? 'Voltar a abrir fase por fase' : 'Sou professor: liberar todas as fases'}</button><span>A cidade de Porto das Garças e seus moradores são fictícios.</span></div></div>`);
 };
@@ -152,21 +140,15 @@ const aberto = m => {
 const tabela = t => `<table class="tab">${t.map((l, i) => `<tr>${l.map((c, j) => i ? `<td data-l="${esc(t[0][j])}">${esc(c)}</td>` : `<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`;
 const corpo = (m, i, tag = 'h1') => {
   const c = MODULOS[m].conceitos[i], r = k => rico(`${m}.${i}.${k}`, c[k]);
-  return `<div class="aula"><${tag} style="font-size:clamp(28px,4.5vw,38px);color:inherit;margin:0 0 16px">${esc(c.t)}</${tag}><div class="cena">${cenaFig(i)}<p>${r('cena')}</p></div><p class="def">${r('def')}</p>
+  return `<div class="aula"><${tag} style="font-size:clamp(28px,4.5vw,38px);color:inherit;margin:0 0 16px">${esc(c.t)}</${tag}><div class="palcao" data-cena="${m}:${i}"></div><p class="historia">${r('cena')}</p><p class="def">${r('def')}</p>
   <h2>Entenda</h2><p>${r('entenda')}</p>${tabela(c.tabela)}<h2>Aprofunde</h2><p>${r('aprofunde')}</p><h2>Não confunda</h2><p>${r('confunda')}</p><h2>Como pode ser cobrado</h2><p>${r('cai')}</p><p class="lemb">Para lembrar: ${esc(c.lembrar)}</p></div>`;
 };
-// Uma figura simples por conceito, sempre com elementos da cidade.
-const FIG = [
-  '<path d="M2 92c18-8 34 8 52 0s34 8 52 0" fill="none" stroke="#29a9c4" stroke-width="7"/><path d="M4 64h100" stroke="#5b3a1e" stroke-width="8"/><path d="M20 66v24M54 66v24M88 66v24" stroke="#5b3a1e" stroke-width="7"/><g fill="#d8452e"><circle cx="24" cy="21" r="8"/><path d="M14 58V42c0-14 20-14 20 0v16z"/></g><g fill="#12749a"><circle cx="54" cy="21" r="8"/><path d="M44 58V42c0-14 20-14 20 0v16z"/></g><g fill="#2f9d63"><circle cx="84" cy="21" r="8"/><path d="M74 58V42c0-14 20-14 20 0v16z"/></g>',
-  '<rect x="6" y="22" width="60" height="42" rx="8" fill="#00808d"/><path d="M14 32h12v12H14zM31 32h12v12H31zM48 32h12v12H48z" fill="#fff"/><circle cx="20" cy="68" r="8" fill="#12343d"/><circle cx="52" cy="68" r="8" fill="#12343d"/><path d="M98 26a16 16 0 10 0 28 20 20 0 010-28z" fill="#e39b12"/><path d="M72 92h32M72 92V74M72 84h32v8" stroke="#5b3a1e" stroke-width="5" fill="none"/>',
-  '<circle cx="54" cy="52" r="26" fill="#2f9d63"/><path d="M4 52h20l-8-8m8 8l-8 8" fill="none" stroke="#d8452e" stroke-width="6"/><path d="M84 52h20l-8-8m8 8l-8 8" fill="none" stroke="#12749a" stroke-width="6"/><path d="M42 56a12 12 0 1 1 12 10l5-6m-5 6l6 5" fill="none" stroke="#fff" stroke-width="5"/>',
-  '<path d="M14 36h38v34H14z" fill="#d8452e"/><path d="M52 50h40v20H52zM76 32h10v18H76z" fill="#12343d"/><path d="M22 42h20v12H22z" fill="#fff"/><circle cx="28" cy="76" r="9" fill="#5b3a1e"/><circle cx="60" cy="76" r="9" fill="#5b3a1e"/><circle cx="84" cy="76" r="9" fill="#5b3a1e"/><path d="M80 24c-4-12 12-8 8-18" stroke="#7d97a0" stroke-width="6" fill="none"/><path d="M4 88h100" stroke="#7d97a0" stroke-width="5"/>',
-  '<path d="M54 30L26 76M54 30l28 46M26 76h56" stroke="#5b3a1e" stroke-width="5"/><circle cx="54" cy="26" r="18" fill="#2f9d63"/><circle cx="24" cy="78" r="18" fill="#b5503a"/><circle cx="84" cy="78" r="18" fill="#12749a"/><path d="M46 28c4-10 12-10 16-8-2 10-8 14-16 8zM16 82v-8h16v8M78 84V74h12v10" fill="none" stroke="#fff" stroke-width="4"/>',
-  '<path d="M54 14v72M34 90h40M14 34l80-12" stroke="#5b3a1e" stroke-width="6"/><path d="M0 62h30a15 13 0 01-30 0zM78 50h30a15 13 0 01-30 0z" fill="#e39b12"/><path d="M14 34L3 62M14 34l12 28M94 22L81 50M94 22l12 28" stroke="#5b3a1e" stroke-width="3"/>',
-  '<path d="M14 44h80L54 16z" fill="#b5503a"/><path d="M20 48h10v32H20zM40 48h10v32H40zM60 48h10v32H60zM80 48h10v32H80zM12 82h86v10H12z" fill="#00808d"/>',
-  '<path d="M54 14L10 50h88z" fill="#b5503a"/><path d="M20 50h68v44H20z" fill="#fff" stroke="#b5503a" stroke-width="3"/><path d="M54 84c-34-20-10-38 0-22 10-16 34 2 0 22z" fill="#d8452e"/>'
-];
-const cenaFig = i => `<svg width="108" height="108" viewBox="0 0 108 100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FIG[i]}</svg>`;
+// As cenas animadas ficam em cenas-*.js e só ligam quando aparecem na tela.
+const ligaCenas = () => { tela.querySelectorAll('[data-mini]').forEach(d => ISO.mini(d.dataset.mini, d)); tela.querySelectorAll('[data-cena]').forEach(d => {
+  const o = new IntersectionObserver(l => { if (!l.some(x => x.isIntersecting)) return; o.disconnect(); if (!d.isConnected) return; const [m, i] = d.dataset.cena.split(':');
+    if (m === 'capa') d.cena = new ISO.Cena(d, CENAS.capa, {capa: (w, h) => w > 900 ? {e: w * .37, d: 20, t: 50, b: 24} : {e: 8, d: 8, t: 14, b: 14}});
+    else d.cena = new ISO.Cena(d, CENAS[m][i]); }, {rootMargin: '300px'}); o.observe(d);
+}); };
 
 const teoria = m => {
   jogo = null; marcaNav(''); const d = MAPA.find(x => x.id === m), cs = MODULOS[m].conceitos;
