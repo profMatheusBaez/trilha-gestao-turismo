@@ -12,6 +12,8 @@ Para usar, abra `index.html` no navegador. Não há etapa de compilação.
 | `cena.js` | Motor das cenas isométricas animadas e as peças (casas, pessoas, ônibus) |
 | `cenas-fundamentos.js` | A cidade, as 8 cenas do módulo 1, a capa e as miniaturas dos módulos |
 | `estilo.css` | Temas claro e escuro |
+| `voz.js` | Leitura em voz alta com as vozes do aparelho, velocidade e barra que acompanha |
+| `testes/voz.js` | Confere a leitura com vozes simuladas |
 | `testes/jogar.js` | Joga todas as fases no PC e no celular simulados |
 | `testes/cenas.js` | Fotografa cada passo das cenas e procura etiquetas cortadas ou sobrepostas |
 

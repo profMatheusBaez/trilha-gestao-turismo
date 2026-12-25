@@ -149,6 +149,7 @@ const acolher = {build(s) { cidade(s); povo(s, 'lia', 'sob', 'cida', 'recep', 'm
   {t: 'Tire a informação da praça e compare o caminho de quem chega.', d: 9000, q: 7800, ini: {o: false}, f: [[80, 90, 70], [340, 90, 70], [80, 320, 0], [340, 320, 0]], ctl: [{k: 'o', n: 'A praça tem', op: [[true, 'Placa e orientação'], [false, 'Nenhuma informação']]}], run(t, s) { mar(s); const o = s.dentro.o, r = o ? [[330, 150], [262, 150], [262, 196], [250, 212]] : [[330, 150], [170, 150], [82, 150], [82, 172], [160, 172], [160, 262], [205, 196], [262, 196], [250, 212]], k = lin(t, 200, o ? 3200 : 8000), p = s.ponto(r, k); if (!o) s.mexe('placa', 0, .12); s.rota('martin', r, k).diz('m', p[0], p[1], 36, k < 1 ? (o ? 'Segue a placa' : 'Onde fica?') : (o ? 'Chegou em 3 min' : 'Chegou em 12 min, cansado'), k < 1 ? (o ? 'foco' : 'nao') : (o ? 'sim' : 'nao')); s.placar([['tempos ilustrativos', '']]); }}
 ];})()};
 
+window.PG = {cidade, mar, povo, turma, GENTE, TURMA, F, DE, quebra, vida};
 window.CENAS = window.CENAS || {};
 CENAS.fundamentos = [turismo, visitante, formas, historia, sistema, oferta, orgaos, acolher];
 

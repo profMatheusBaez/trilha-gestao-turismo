@@ -112,7 +112,7 @@ Object.entries(MODULOS).forEach(([m, d]) => {
 const feitas = m => E.fases[m] || 0;
 
 /* ---------- telas ---------- */
-const mostra = html => { pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); ligaCenas(); };
+const mostra = html => { VOZ.para(); lendoEm = null; pilha = []; tela.innerHTML = html; aplicaMT(); $('#pe')?.remove(); scrollTo(0, 0); ligaCenas(); VOZ.pinta(); };
 const marcaNav = n => document.querySelectorAll('#topo nav button').forEach(b => b.dataset.ir === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
 
 const trilha = () => {
@@ -132,7 +132,7 @@ const trilha = () => {
 const aberto = m => {
   const n = feitas(m.id), icones = ['olho', 'copia', 'mistura', 'lapis', 'trofeu'];
   const erros = Object.values(itens).some(i => i.m === m.id && E.itens[i.id]);
-  return `<div class="aberto"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
+  return `<div class="aberto"><div class="lado">${ic(m.ic, 64)}<h3>${esc(m.nome)}</h3><p>8 conceitos, 28 questões</p><button type="button" class="b b2" data-anim="${m.id}:0">Ver animações</button><button type="button" class="b b2" data-teoria="${m.id}">Ler a teoria</button></div><div><div class="fases">${FASES.map((f, i) => {
     const st = i < n ? 'feita' : i === n ? 'vez' : '', livre = i <= n || E.prof;
     return `<button type="button" class="fase ${st}" ${livre ? `data-fase="${m.id}:${i}"` : 'disabled'}><span class="bola">${ic(i < n ? 'certo' : livre ? icones[i] : 'cadeado', 34)}</span><span>${f}<br><small>${livre ? FDESC[i] : 'Termine a anterior'}</small></span></button>`;
   }).join('')}</div><div class="extras"><button type="button" class="b b2" data-rel ${erros ? '' : 'disabled'}>Relembrar conceitos</button><button type="button" class="b b2" data-sim="${m.id}">Simulado do módulo</button>${E.notas.length ? `<span style="align-self:center">Última nota: ${E.notas.at(-1)[0]} de 10</span>` : ''}</div></div></div>`;
@@ -151,16 +151,26 @@ const ligaCenas = () => { tela.querySelectorAll('[data-mini]').forEach(d => ISO.
     else d.cena = new ISO.Cena(d, CENAS[m][i]); }, {rootMargin: '300px'}); o.observe(d);
 }); };
 
+// Quando a voz termina a tela: abre a próxima aula do módulo e, no modo contínuo, o próximo módulo.
+let lendoEm = null;
+const leAdiante = modo => {
+  if (!lendoEm || jogo) return false; const {tela: t, m, i} = lendoEm, prontos = MAPA.filter(x => MODULOS[x.id]), prox = prontos[prontos.findIndex(x => x.id === m) + 1];
+  if (t === 'animacao' && i < 7) { animacao(m, i + 1); return true; }
+  if (modo !== 'tudo' || !prox) return false;
+  t === 'animacao' ? animacao(prox.id, 0) : teoria(prox.id); return true;
+};
 const teoria = m => {
   jogo = null; marcaNav(''); const d = MAPA.find(x => x.id === m), cs = MODULOS[m].conceitos;
-  mostra(`<div class="jogo"><div class="cab"><h1>${esc(d.nome)}</h1></div><div class="sumario">${cs.map((c, i) => `<button type="button" data-rola="t${i}">${esc(c.t)}</button>`).join('')}</div>${barraMT()}${cs.map((c, i) => `<section class="teo" id="t${i}">${corpo(m, i, 'h2')}</section>`).join('')}<button type="button" class="b" data-ir="trilha">Voltar para a trilha</button></div>`);
+  mostra(`<div class="jogo"><div class="cab"><h1>${esc(d.nome)}</h1></div><div class="sumario">${cs.map((c, i) => `<button type="button" data-rola="t${i}">${esc(c.t)}</button>`).join('')}</div>${barraMT()}${VOZ.barra(true)}${cs.map((c, i) => `<section class="teo" id="t${i}">${corpo(m, i, 'h2')}</section>`).join('')}<button type="button" class="b" data-ir="trilha">Voltar para a trilha</button></div>`);
+  lendoEm = {tela: 'teoria', m};
 };
-// Uma animação por tela, com endereço próprio: #animacao-1 a #animacao-8.
+// Uma animação por tela, com endereço próprio: #animacao-geografia-3. Sem nome de módulo, vale o módulo 1.
 const poeEndereco = h => { try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {} };
-const animacao = i => {
-  jogo = null; marcaNav('animacoes'); const m = 'fundamentos', cs = MODULOS[m].conceitos;
-  mostra(`<div class="jogo"><div class="sumario anims">${cs.map((c, j) => `<button type="button" data-anim="${j}" ${j === i ? 'aria-current="page"' : ''}>${j + 1}. ${esc(c.t)}</button>`).join('')}</div>${corpo(m, i)}<div class="acoes" style="margin-top:28px">${i < cs.length - 1 ? `<button type="button" class="b" data-anim="${i + 1}">Próxima animação</button>` : ''}<button type="button" class="b b2" data-ir="trilha">Voltar para a trilha</button></div></div>`);
-  poeEndereco('#animacao-' + (i + 1));
+const animacao = (m, i) => {
+  jogo = null; marcaNav('animacoes'); const cs = MODULOS[m].conceitos;
+  mostra(`<div class="jogo"><label class="escmod">Módulo <select id="qualmod">${MAPA.map((x, k) => MODULOS[x.id] ? `<option value="${x.id}" ${x.id === m ? 'selected' : ''}>${k + 1}. ${esc(x.nome)}</option>` : '').join('')}</select></label><div class="sumario anims">${cs.map((c, j) => `<button type="button" data-anim="${m}:${j}" ${j === i ? 'aria-current="page"' : ''}>${j + 1}. ${esc(c.t)}</button>`).join('')}</div>${VOZ.barra(true)}${corpo(m, i)}<div class="acoes" style="margin-top:28px">${i < cs.length - 1 ? `<button type="button" class="b" data-anim="${m}:${i + 1}">Próxima animação</button>` : ''}<button type="button" class="b b2" data-ir="trilha">Voltar para a trilha</button></div></div>`);
+  lendoEm = {tela: 'animacao', m, i};
+  poeEndereco(`#animacao-${m}-${i + 1}`);
   const f = document.querySelector('.anims'), at = f.querySelector('[aria-current]'); f.scrollLeft = at.offsetLeft - f.offsetLeft - 16;
 };
 const mapa = foco => {
@@ -197,12 +207,12 @@ const passo = () => {
   const p = jogo.passos[jogo.i];
   if (!p) return fim();
   const topo = `<div class="barra"><button type="button" data-sair aria-label="Sair da fase">×</button><div class="trilho"><i style="width:${jogo.i / jogo.passos.length * 100}%"></i></div></div>`;
-  if (p.aula) { mostra(`<div class="jogo">${topo}${barraMT()}<span class="selo">Conceito ${p.aula[1] + 1} de 8</span>${corpo(...p.aula)}</div>`); pe('<span class="dica">Leia no seu ritmo. As questões vêm logo depois.</span>', 'Continuar', avanca); return; }
+  if (p.aula) { mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">Conceito ${p.aula[1] + 1} de 8</span>${corpo(...p.aula)}</div>`); pe('<span class="dica">Leia no seu ritmo. As questões vêm logo depois.</span>', 'Continuar', avanca); return; }
   if (p.par) return telaPares(p.par, topo);
   const it = itens[p.q]; jogo.ord = mistura(it.ops.map((_, i) => i)); if (it.tipo === 'vf') jogo.ord = it.ops[0] === 'Certo' ? [0, 1] : [1, 0];
   jogo.sel = null; jogo.feito = false;
   const longa = limpo(it.q).length > 230;
-  mostra(`<div class="jogo">${topo}${barraMT()}<span class="selo">${jogo.sim ? `Questão ${jogo.i + 1} de ${jogo.passos.length}` : p.selo || {ap: 'Aplique', vf: 'Certo ou errado?', mc: 'Escolha a resposta', du: 'Nível de prova'}[it.tipo]}</span><p class="q ${longa ? 'longa' : ''}">${rico('q.' + it.id, it.q)}</p><div class="ops">${jogo.ord.map(o => `<div class="op" data-o="${o}"><button type="button" data-op="${o}" aria-pressed="false">${rico(`q.${it.id}.${o}`, it.ops[o])}</button>${it.tipo === 'vf' ? '<span></span>' : `<button type="button" class="corta" data-corta="${o}" aria-label="Eliminar alternativa">${ic('risco', 20)}</button>`}</div>`).join('')}</div></div>`);
+  mostra(`<div class="jogo">${topo}${barraMT()}${VOZ.barra()}<span class="selo">${jogo.sim ? `Questão ${jogo.i + 1} de ${jogo.passos.length}` : p.selo || {ap: 'Aplique', vf: 'Certo ou errado?', mc: 'Escolha a resposta', du: 'Nível de prova'}[it.tipo]}</span><p class="q ${longa ? 'longa' : ''}">${rico('q.' + it.id, it.q)}</p><div class="ops">${jogo.ord.map(o => `<div class="op" data-o="${o}"><button type="button" data-op="${o}" aria-pressed="false">${rico(`q.${it.id}.${o}`, it.ops[o])}</button>${it.tipo === 'vf' ? '<span></span>' : `<button type="button" class="corta" data-corta="${o}" aria-label="Eliminar alternativa">${ic('risco', 20)}</button>`}</div>`).join('')}</div></div>`);
   pe(it.tipo === 'vf' ? '' : '<span class="dica">O traço ao lado elimina uma alternativa.</span>', jogo.sim ? 'Próxima' : 'Verificar', verifica, true);
 };
 const pe = (html, rot, fn, off) => {
@@ -222,7 +232,7 @@ const verifica = () => {
   salva();
   tela.querySelectorAll('.op').forEach(o => { if (o.dataset.o === '0') o.classList.add('certa'); else if (+o.dataset.o === jogo.sel) o.classList.add('errada'); });
   pe(`<b>${ok ? 'Mandou bem!' : 'Ainda não.'}</b>${ok || it.tipo === 'vf' ? '' : `Resposta: ${esc(limpo(it.ops[0]))}. `}${esc(it.ex)}`, 'Continuar', avanca);
-  $('#pe').className = ok ? 'ok' : 'no'; $('#pe .b').focus({preventScroll: true});
+  VOZ.para(); $('#pe').className = ok ? 'ok' : 'no'; $('#pe .b').focus({preventScroll: true});
 };
 const telaPares = (l, topo) => {
   const dir = mistura(l); let a = null, certos = 0;
@@ -262,12 +272,12 @@ document.addEventListener('click', e => {
   if (b = t('[data-op]')) { if (!jogo || jogo.feito || b.parentElement.classList.contains('fora')) return; jogo.sel = +b.dataset.op; tela.querySelectorAll('.op').forEach(o => { const s = +o.dataset.o === jogo.sel; o.classList.toggle('sel', s); o.firstElementChild.setAttribute('aria-pressed', s); }); $('#pe .b').disabled = false; return; }
   if (b = t('[data-fase]')) { const [m, f] = b.dataset.fase.split(':'); return inicia(monta(m, +f), {fase: [m, +f]}); }
   if (b = t('[data-teoria]')) return teoria(b.dataset.teoria);
-  if (b = t('[data-anim]')) return animacao(+b.dataset.anim);
+  if (b = t('[data-anim]')) { const [m, i] = b.dataset.anim.split(':'); return animacao(m, +i); }
   if (b = t('[data-ficha]')) return mapa(b.dataset.ficha);
   if (b = t('[data-sim]')) return simulado(b.dataset.sim);
   if (b = t('[data-rola]')) return $('#' + b.dataset.rola).scrollIntoView({behavior: 'smooth'});
   if (t('[data-rel]')) return relembrar();
-  if (b = t('[data-ir]')) return b.dataset.ir === 'mapa' ? mapa() : b.dataset.ir === 'animacoes' ? animacao(0) : trilha();
+  if (b = t('[data-ir]')) return b.dataset.ir === 'mapa' ? mapa() : b.dataset.ir === 'animacoes' ? animacao('fundamentos', 0) : trilha();
   if (t('[data-sair]') || t('#marca')) return trilha();
   if (t('#prof')) { E.prof = !E.prof; salva(); const y = scrollY; trilha(); scrollTo(0, y); return; }
   if (t('#som')) { E.som = !E.som; salva(); botoes(); toca(660); return; }
@@ -280,8 +290,9 @@ const botoes = () => {
   $('#tema').innerHTML = ic(escuro() ? 'sol' : 'lua', 24); $('#tema').setAttribute('aria-label', escuro() ? 'Usar tema claro' : 'Usar tema escuro');
 };
 $('#marca').innerHTML = `${garca(40)}<span>Porto das Garças</span>`;
-const abre = () => { const a = location.hash.match(/^#animacao-([1-8])$/); if (a) animacao(a[1] - 1); else if (location.hash === '#ementas') mapa(); else trilha(); };
+const abre = () => { const a = location.hash.match(/^#animacao-(?:([a-z]+)-)?([1-8])$/), m = a?.[1] || 'fundamentos'; if (a && MODULOS[m]) animacao(m, a[2] - 1); else if (location.hash === '#ementas') mapa(); else trilha(); };
 addEventListener('hashchange', abre);
-salva(); botoes(); abre();
+document.addEventListener('change', e => { if (e.target.id === 'qualmod') animacao(e.target.value, 0); });
+VOZ.inicia(E.voz, c => { E.voz = c; salva(); }, leAdiante); salva(); botoes(); abre();
 window.__trilha = {itens, estado: () => E, jogo: () => jogo};
 }
