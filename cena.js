@@ -146,7 +146,7 @@ class Cena {
     this.mira(ja); this.quadro(); }
   controles() { const S = this.def.passos[this.i], c = this.alvo.querySelector('.ctl'); c.innerHTML = ''; (S.ctl || []).forEach(k => { const d = document.createElement('div'); d.className = 'lin'; if (k.op) d.innerHTML = `<span>${k.n}</span>` + k.op.map(([v, r]) => `<button type="button" data-k="${k.k}" data-v='${JSON.stringify(v)}' aria-pressed="${this.dentro[k.k] === v}">${r}</button>`).join('');
       else { d.innerHTML = `<label>${k.n} <output>${k.f(this.dentro[k.k])}</output><input type="range" min="${k.min}" max="${k.max}" step="${k.st || 1}" value="${this.dentro[k.k]}"></label>`; d.querySelector('input').oninput = e => { this.dentro[k.k] = +e.target.value; d.querySelector('output').textContent = k.f(+e.target.value); this.quadro(); }; } c.append(d); }); }
-  botoes() { this.alvo.querySelector('.tempo [data-tp=toca]').textContent = this.toca ? 'Pausar' : 'Tocar'; this.alvo.querySelector('.grande').hidden = this.toca; }
+  botoes() { this.alvo.querySelector('.tempo [data-tp=toca]').textContent = this.toca ? 'Pausar animação' : 'Tocar animação'; this.alvo.querySelector('.grande').hidden = this.toca; }
   tique(n) { const d = Math.min(60, n - (this.n || n)); this.n = n; if (!this.alvo.isConnected) return this.fim();
     if (this.visto) { let muda = 0; if (this.ct < 900) { this.ct += d; const k = ease(clamp(this.ct / 900)); this.ver(this.ate.map((v, i) => this.de[i] + (v - this.de[i]) * k)); muda = 1; }
       if (this.toca) { const S = this.def.passos[this.i], q = d * (this.lento ? .4 : 1); this.amb += q; this.t = (this.t + q) % S.d; muda = 1; } if (muda) this.quadro(); }
